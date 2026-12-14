@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyCNAV GNSS Telematics &amp; Provisioning Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="h-full flex flex-col font-sans text-slate-900 antialiased selection:bg-sky-500 selection:text-white">
+
+  <!-- TELEMETRY UTILITY TOPBAR -->
+  <header class="bg-slate-900 border-b border-slate-800 text-slate-300 text-xs px-4 py-2 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+          </span>
+          <span class="font-medium text-white tracking-wide uppercase">DDK Satellite Link: Active (99.98%)</span>
+        </div>
+        <span class="text-slate-600">|</span>
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-400">ERP Sync:</span>
+          <span id="erp-topbar-status" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-950 text-emerald-400 border border-emerald-800">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            PeopleSoft Online
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2">
+          <span class="text-slate-400">Tenant:</span>
+          <span class="font-semibold text-sky-400">Starlight Marine Ltd (ORG-PACIFIC-01)</span>
+        </div>
+        <div class="flex items-center gap-2 border-l border-slate-800 pl-4">
+          <span class="text-slate-400">KAM:</span>
+          <span class="text-slate-200">David Sterling</span>
+        </div>
+        <div class="flex items-center gap-2 border-l border-slate-800 pl-4">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-sky-600 text-white font-bold text-xs">MV</span>
+          <span id="auth-user-name" class="text-white font-medium">Capt. Marcus Vance</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN BRAND HEADER & NAV BAR -->
+  <nav class="bg-white border-b border-slate-200 sticky top-9 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center gap-4">
+          <button type="button" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-md p-1" onclick="switchTab('screen-dashboard')">
+            <div class="w-9 h-9 rounded-lg bg-sky-600 flex items-center justify-center text-white font-black text-xl shadow-inner">
+              C
+            </div>
+            <div class="text-left">
+              <span class="font-bold text-lg tracking-tight text-slate-900 block leading-tight">MyCNAV<span class="text-sky-600 font-extrabold">+</span></span>
+              <span class="text-[10px] text-slate-500 uppercase tracking-widest font-semibold block">GNSS Offshore Telematics</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Tab Navigation (Desktop) -->
+        <div class="hidden md:flex space-x-1 sm:space-x-2" role="tablist" aria-label="Portal Navigation">
+          <button id="tab-btn-dashboard" role="tab" aria-selected="true" aria-controls="screen-dashboard" onclick="switchTab('screen-dashboard')" class="nav-tab active-tab">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 4h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Fleet Dashboard (1)
+          </button>
+          <button id="tab-btn-activation-wizard" role="tab" aria-selected="false" aria-controls="screen-activation-wizard" onclick="switchTab('screen-activation-wizard')" class="nav-tab">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+            New Activation (2)
+          </button>
+          <button id="tab-btn-device-detail" role="tab" aria-selected="false" aria-controls="screen-device-detail" onclick="switchTab('screen-device-detail')" class="nav-tab">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+            Receiver Detail (3)
+          </button>
+          <button id="tab-btn-billing-finance" role="tab" aria-selected="false" aria-controls="screen-billing-finance" onclick="switchTab('screen-billing-finance')" class="nav-tab">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Billing &amp; ERP (4)
+          </button>
+          <button id="tab-btn-user-admin" role="tab" aria-selected="false" aria-controls="screen-user-organization-admin" onclick="switchTab('screen-user-organization-admin')" class="nav-tab">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            Admin &amp; Roles (5)
+          </button>
+        </div>
+
+        <!-- Quick New Activation Trigger -->
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openActivationWithCleanState()" class="btn-primary hidden sm:inline-flex items-center">
+            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Provision Receiver
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- GLOBAL TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none" aria-live="polite"></div>
+
+  <!-- MAIN APPLICATION CONTENT AREA -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+    <!-- SCREEN 1: FLEET RECEIVER ENTITLEMENTS DASHBOARD -->
+    <section id="screen-dashboard" class="screen-view active-view" aria-labelledby="heading-dashboard">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between pb-6 border-b border-slate-200 gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="heading-dashboard" class="font-bold text-slate-900 tracking-tight">Fleet Receiver Entitlements</h1>
+            <span class="bg-sky-100 text-sky-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">C-NAV Global Fleet</span>
+          </div>
+          <p class="text-slate-500 mt-1">Monitor and manage dual-frequency satellite positioning services across offshore vessels.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="triggerBulkExport()" class="btn-secondary inline-flex items-center">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Export Entitlements
+          </button>
+          <button type="button" onclick="simulateSimulatedTrialExpiry()" class="btn-secondary inline-flex items-center text-amber-700 border-amber-300 hover:bg-amber-50" title="Simulate automated worker expiry for active FOC trials">
+            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Run 24h Expiry Cron
+          </button>
+          <button type="button" onclick="switchTab('screen-activation-wizard')" class="btn-primary inline-flex items-center">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+            Activate Receiver
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Telemetry Bento Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
+        <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm transition hover:shadow-md">
+          <div class="flex items-center justify-between text-slate-500 text-sm font-medium">
+            <span>Total Active Receivers</span>
+            <div class="p-2 bg-emerald-50 text-emerald-600 rounded-md">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="metric-active-count" class="text-3xl font-extrabold text-slate-900 tracking-tight">6</span>
+            <span class="text-xs text-emerald-600 font-semibold">100% Signal Lock</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">Authorized high-precision dual frequency</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm transition hover:shadow-md">
+          <div class="flex items-center justify-between text-slate-500 text-sm font-medium">
+            <span>Expiring &le; 7 Days</span>
+            <div class="p-2 bg-amber-50 text-amber-600 rounded-md">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="metric-expiring-count" class="text-3xl font-extrabold text-amber-600 tracking-tight">1</span>
+            <span class="text-xs bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-medium">T-7 Alert Sent</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">MV Pacific Quest (IMEI ...123)</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm transition hover:shadow-md">
+          <div class="flex items-center justify-between text-slate-500 text-sm font-medium">
+            <span>Active 24h FOC Trials</span>
+            <div class="p-2 bg-yellow-50 text-yellow-600 rounded-md">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="metric-foc-count" class="text-3xl font-extrabold text-amber-600 tracking-tight">1</span>
+            <span class="text-xs text-slate-500 font-medium">$0.00 Commercial Billing</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">Auto-expires via background worker</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm transition hover:shadow-md">
+          <div class="flex items-center justify-between text-slate-500 text-sm font-medium">
+            <span>Accounts Receivable Standing</span>
+            <div class="p-2 bg-sky-50 text-sky-600 rounded-md">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            </div>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="metric-ar-status" class="text-2xl font-bold text-emerald-600 tracking-tight">Approved</span>
+            <span class="text-xs text-slate-500">$42,800 limit</span>
+          </div>
+          <p id="metric-ar-cache-note" class="text-xs text-slate-400 mt-1">PeopleSoft Live Synced (Cached 3d ago available)</p>
+        </div>
+      </div>
+
+      <!-- Interactive Table Filter & Search Controls -->
+      <div class="bg-white p-4 rounded-lg border border-slate-200 mb-4 shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
+        <div class="relative flex-1 w-full">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <input type="text" id="dashboard-search-input" oninput="filterDashboardReceivers()" placeholder="Search vessel name, IMO, IMEI, or hardware model (e.g. 300234063912340)..." class="input-text pl-10 w-full">
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider mr-1">Status:</span>
+          <button type="button" onclick="setDashboardStatusFilter('ALL', this)" class="filter-pill active-pill">All (<span id="pill-count-all">6</span>)</button>
+          <button type="button" onclick="setDashboardStatusFilter('Active', this)" class="filter-pill">Active (<span id="pill-count-active">4</span>)</button>
+          <button type="button" onclick="setDashboardStatusFilter('FOC Trial', this)" class="filter-pill text-amber-700 bg-amber-50 hover:bg-amber-100">FOC Trial (<span id="pill-count-foc">1</span>)</button>
+          <button type="button" onclick="setDashboardStatusFilter('Expiring', this)" class="filter-pill text-orange-700 bg-orange-50 hover:bg-orange-100">Expiring (&le;7d) (<span id="pill-count-expiring">1</span>)</button>
+          <button type="button" onclick="setDashboardStatusFilter('Scheduled', this)" class="filter-pill">Scheduled (0)</button>
+        </div>
+      </div>
+
+      <!-- RECEIVERS DATA TABLE -->
+      <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-sm" aria-label="Fleet Receivers Entitlements Table">
+            <thead class="bg-slate-50 text-slate-600 font-semibold uppercase text-[11px] tracking-wider">
+              <tr>
+                <th scope="col" class="px-4 py-3.5">Vessel &amp; IMO</th>
+                <th scope="col" class="px-4 py-3.5">Hardware / Model</th>
+                <th scope="col" class="px-4 py-3.5">Receiver IMEI</th>
+                <th scope="col" class="px-4 py-3.5">Service Tier</th>
+                <th scope="col" class="px-4 py-3.5">Status</th>
+                <th scope="col" class="px-4 py-3.5">Expiry (UTC)</th>
+                <th scope="col" class="px-4 py-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="receivers-table-body" class="divide-y divide-slate-200 bg-white font-normal">
+              <!-- Populated via JavaScript dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: GNSS SERVICE ACTIVATION & SCHEDULING WIZARD -->
+    <section id="screen-activation-wizard" class="screen-view hidden" aria-labelledby="heading-wizard">
+      <div class="pb-4 mb-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h1 id="heading-wizard" class="font-bold text-slate-900 tracking-tight">GNSS Service Activation &amp; Scheduling Wizard</h1>
+          <p class="text-slate-500 mt-1">Automated hardware blacklist validation, ERP financial verification, and instant satellite provisioning.</p>
+        </div>
+        <button type="button" onclick="switchTab('screen-dashboard')" class="btn-secondary text-sm self-start">
+          &larr; Back to Dashboard
+        </button>
+      </div>
+
+      <!-- Grid Split Layout: Form (Left) vs Real-Time Summary (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-7 space-y-6">
+
+          <!-- Step 1: Hardware & IMEI Verification -->
+          <div class="bg-white rounded-lg border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-sky-600 text-white font-bold text-xs">1</span>
+                <h2 class="text-lg font-bold text-slate-900">Receiver Hardware &amp; Blacklist Verification</h2>
+              </div>
+              <span class="text-xs text-slate-400">C-NAV X1 &amp; X3 Hardware</span>
+            </div>
+
+            <!-- Form field: IMEI input -->
+            <div>
+              <label for="wizard-imei-input" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">
+                Receiver IMEI (15 Digits) <span class="text-red-500">*</span>
+              </label>
+              <div class="flex gap-2">
+                <div class="relative flex-1">
+                  <input type="text" id="wizard-imei-input" maxlength="15" value="300234063912340" oninput="onImeiKeyInput()" placeholder="e.g. 300234063912340" class="input-text font-mono text-sm tracking-wider w-full" aria-describedby="imei-feedback-message">
+                </div>
+                <button type="button" id="btn-validate-imei" onclick="runReceiverBlacklistCheck()" class="btn-secondary inline-flex items-center font-medium">
+                  <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                  Validate IMEI
+                </button>
+              </div>
+
+              <!-- Test Helper Badges for Gherkin Scenarios -->
+              <div class="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+                <span class="text-slate-400 font-medium">Test Scenarios:</span>
+                <button type="button" onclick="presetImei('300234063912340')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-mono">Clean (X3)</button>
+                <button type="button" onclick="presetImei('300999000111222')" class="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-red-700 font-mono border border-red-200">Blacklisted (ERR)</button>
+                <button type="button" onclick="presetImei('300456012987110')" class="px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-700 font-mono border border-amber-200">Trial Candidate (X1)</button>
+              </div>
+
+              <!-- Accessible Error / Status Container -->
+              <div id="imei-feedback-message" role="alert" aria-live="assertive" class="mt-3 hidden rounded-md p-3 text-sm font-medium"></div>
+            </div>
+
+            <!-- Assigned Vessel Metadata (Auto-populated on lookup) -->
+            <div id="wizard-receiver-specs" class="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-md grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <span class="text-slate-500 block">Receiver Model:</span>
+                <span id="spec-model" class="font-bold text-slate-800">C-NAV X3 High-Gain</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Target Vessel:</span>
+                <span id="spec-vessel" class="font-bold text-slate-800">MV Pacific Quest</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">IMO Number:</span>
+                <span id="spec-imo" class="font-mono font-medium text-slate-800">IMO 9823410</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Accounts Receivable Validation & ERP Fallback Mode -->
+          <div class="bg-white rounded-lg border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-sky-600 text-white font-bold text-xs">2</span>
+                <h2 class="text-lg font-bold text-slate-900">PeopleSoft Accounts Receivable (AR) Check</h2>
+              </div>
+              <span id="ar-source-badge" class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Live PeopleSoft ERP</span>
+            </div>
+
+            <p class="text-xs text-slate-500 mb-3">Mandatory financial credit check against customer ledger. If PeopleSoft ERP is unreachable, system utilizes local AR snapshot (valid up to 14 days maximum).</p>
+
+            <!-- Simulation Controls for AR testing -->
+            <div class="bg-slate-50 p-3 rounded-md border border-slate-200 mb-3">
+              <span class="text-xs font-semibold text-slate-700 block mb-1.5">Simulate ERP Infrastructure State:</span>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <button type="button" onclick="simulateErpState('ONLINE')" id="btn-erp-online" class="px-2.5 py-1 rounded font-medium bg-emerald-600 text-white">ERP 200 OK (Live)</button>
+                <button type="button" onclick="simulateErpState('ERP_503_CACHE_3D')" id="btn-erp-3d" class="px-2.5 py-1 rounded font-medium bg-slate-200 text-slate-800 hover:bg-slate-300">ERP 503 (Cached 3d ago)</button>
+                <button type="button" onclick="simulateErpState('ERP_503_CACHE_15D')" id="btn-erp-15d" class="px-2.5 py-1 rounded font-medium bg-slate-200 text-slate-800 hover:bg-slate-300">ERP 503 (Cached 15d - Stale Block)</button>
+              </div>
+            </div>
+
+            <!-- AR Live Status Card -->
+            <div id="ar-status-panel" class="p-3.5 rounded-md border bg-emerald-50 border-emerald-200 text-xs flex items-start justify-between">
+              <div class="flex items-start gap-2.5">
+                <svg class="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div>
+                  <p class="font-bold text-emerald-900" id="ar-status-title">Financial Standing Approved</p>
+                  <p class="text-emerald-700 mt-0.5" id="ar-status-desc">Customer Credit Hold: CLEAR &bull; Ledger Balance Within Authorized Tier</p>
+                </div>
+              </div>
+              <span class="font-mono font-semibold text-emerald-800">ACCT-PS890</span>
+            </div>
+
+            <!-- S&P Internal Account Bypass Accordion -->
+            <div class="mt-4 pt-3 border-t border-slate-200">
+              <div class="flex items-center justify-between">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="sp-bypass-checkbox" onchange="toggleSpBypass()" class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 border-slate-300">
+                  <span class="text-xs font-semibold text-slate-700">Internal Sales &amp; Project (S&amp;P) Account Bypass</span>
+                </label>
+                <span class="text-[11px] text-slate-400">Requires Valid Project / Activity ID</span>
+              </div>
+
+              <div id="sp-fields-container" class="mt-3 hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-sky-50 border border-sky-100 rounded-md text-xs">
+                <div>
+                  <label for="sp-project-code" class="block font-semibold text-sky-900 mb-1">Project Code</label>
+                  <input type="text" id="sp-project-code" value="PRJ-NAV-9921" class="input-text text-xs w-full font-mono" placeholder="e.g. PRJ-NAV-9921">
+                </div>
+                <div>
+                  <label for="sp-activity-code" class="block font-semibold text-sky-900 mb-1">Activity Code</label>
+                  <input type="text" id="sp-activity-code" value="ACT-01" class="input-text text-xs w-full font-mono" placeholder="e.g. ACT-01">
+                </div>
+                <p class="text-[11px] text-sky-700 col-span-2">When S&amp;P fields are authenticated, AR credit hold is bypassed for internal trial and commissioning operations.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Activation Schedule & Service Tier Selection -->
+          <div class="bg-white rounded-lg border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-sky-600 text-white font-bold text-xs">3</span>
+                <h2 class="text-lg font-bold text-slate-900">Service Mode &amp; Tier Selection</h2>
+              </div>
+            </div>
+
+            <!-- Schedule Mode Radio -->
+            <div class="mb-5">
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-2">Activation Schedule Mode</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex items-center p-3 rounded-lg border border-sky-500 bg-sky-50/50 cursor-pointer">
+                  <input type="radio" name="schedule_mode" value="ASAP" checked onchange="updateScheduleMode()" class="w-4 h-4 text-sky-600 focus:ring-sky-500 border-slate-300">
+                  <div class="ml-3 text-xs">
+                    <span class="font-bold text-slate-900 block">Immediate (ASAP)</span>
+                    <span class="text-slate-500">Transmitted directly upon submission</span>
+                  </div>
+                </label>
+                <label class="flex items-center p-3 rounded-lg border border-slate-200 hover:border-slate-300 cursor-pointer">
+                  <input type="radio" name="schedule_mode" value="SCHEDULED" onchange="updateScheduleMode()" class="w-4 h-4 text-sky-600 focus:ring-sky-500 border-slate-300">
+                  <div class="ml-3 text-xs">
+                    <span class="font-bold text-slate-900 block">Future UTC Date</span>
+                    <span class="text-slate-500">Scheduled activation by voyage date</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Date Inputs (Conditionally Enabled / Visible) -->
+            <div id="scheduled-date-row" class="mb-5 grid grid-cols-1 sm:grid-cols-2 gap-3 hidden">
+              <div>
+                <label for="activation-start-date" class="block text-xs font-semibold text-slate-700 mb-1">Effective Start Date (UTC)</label>
+                <input type="date" id="activation-start-date" onchange="recalcSummary()" class="input-text text-xs w-full">
+              </div>
+              <div>
+                <label for="activation-end-date" class="block text-xs font-semibold text-slate-700 mb-1">Scheduled End Date (UTC)</label>
+                <input type="date" id="activation-end-date" onchange="recalcSummary()" class="input-text text-xs w-full">
+              </div>
+            </div>
+
+            <!-- Service Tier Options -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-2">Correction Service Tier</label>
+              <div class="space-y-2.5">
+                <label class="service-tier-card border-sky-500 bg-sky-50/40">
+                  <div class="flex items-center">
+                    <input type="radio" name="service_tier" value="DUAL_FREQ" checked onchange="onServiceTierChange()" class="w-4 h-4 text-sky-600 focus:ring-sky-500 border-slate-300">
+                    <div class="ml-3 text-xs flex-1">
+                      <div class="flex justify-between items-center">
+                        <span class="font-bold text-slate-900 text-sm">High-Precision Dual Frequency</span>
+                        <span class="font-mono font-bold text-slate-900">$85.00 / day</span>
+                      </div>
+                      <p class="text-slate-500 mt-0.5">Sub-decimeter C-NAV standard precision GNSS positioning with multi-constellation RTK fallback.</p>
+                    </div>
+                  </div>
+                </label>
+
+                <label class="service-tier-card border-slate-200">
+                  <div class="flex items-center">
+                    <input type="radio" name="service_tier" value="APEX_TRIPLE" onchange="onServiceTierChange()" class="w-4 h-4 text-sky-600 focus:ring-sky-500 border-slate-300">
+                    <div class="ml-3 text-xs flex-1">
+                      <div class="flex justify-between items-center">
+                        <span class="font-bold text-slate-900 text-sm">Apex 5 High-Integrity Triple Frequency</span>
+                        <span class="font-mono font-bold text-slate-900">$120.00 / day</span>
+                      </div>
+                      <p class="text-slate-500 mt-0.5">Ultra-resilient offshore dynamic positioning with dual independent L-band satellite feeds.</p>
+                    </div>
+                  </div>
+                </label>
+
+                <!-- 24-Hour Free of Cost (FOC) Trial Option -->
+                <label class="service-tier-card border-amber-300 bg-amber-50/50">
+                  <div class="flex items-center">
+                    <input type="radio" name="service_tier" value="FOC_TRIAL" onchange="onServiceTierChange()" class="w-4 h-4 text-amber-600 focus:ring-amber-500 border-slate-300">
+                    <div class="ml-3 text-xs flex-1">
+                      <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                          <span class="font-bold text-slate-900 text-sm">24-Hour Free-of-Cost (FOC) Trial</span>
+                          <span class="badge-warning">Free Trial</span>
+                        </div>
+                        <span class="font-mono font-bold text-emerald-600">$0.00 (24 Hours)</span>
+                      </div>
+                      <p class="text-amber-900 mt-0.5">Calibrate receiver hardware offshore. Hard automated expiry worker triggers at 86,400 seconds.</p>
+                    </div>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Real-Time Commercial & Validation Card -->
+        <div class="lg:col-span-5">
+          <div class="sticky top-28 space-y-4">
+            <div class="bg-white rounded-lg border border-slate-200 p-6 shadow-md">
+              <h2 class="text-base font-bold text-slate-900 pb-3 border-b border-slate-200 flex items-center justify-between">
+                <span>Activation Summary</span>
+                <span id="summary-tier-badge" class="text-xs font-semibold px-2 py-0.5 rounded bg-sky-100 text-sky-800">Dual Frequency</span>
+              </h2>
+
+              <!-- Validation Status Checklist -->
+              <div class="py-4 space-y-2.5 text-xs border-b border-slate-200">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-500">Hardware Registry Check:</span>
+                  <span id="chk-blacklist" class="font-bold text-emerald-600 flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                    Clean (Not Blacklisted)
+                  </span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-500">AR Credit Standing:</span>
+                  <span id="chk-ar" class="font-bold text-emerald-600 flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                    Approved (CLEAR)
+                  </span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-500">Overlapping Service Check:</span>
+                  <span id="chk-overlap" class="font-bold text-emerald-600 flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                    No Overlap
+                  </span>
+                </div>
+              </div>
+
+              <!-- Commercial Cost Calculations -->
+              <div class="py-4 space-y-2 text-xs border-b border-slate-200">
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Daily Service Rate:</span>
+                  <span id="sum-daily-rate" class="font-mono font-bold text-slate-800">$85.00 / day</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Estimated Interval:</span>
+                  <span id="sum-days-count" class="font-semibold text-slate-800">30 Days</span>
+                </div>
+                <div class="flex justify-between pt-2 text-sm border-t border-dashed border-slate-200">
+                  <span class="font-bold text-slate-900">Estimated Total Accrual:</span>
+                  <span id="sum-total-cost" class="font-mono font-extrabold text-sky-700 text-lg">$2,550.00</span>
+                </div>
+                <p class="text-[11px] text-slate-400">Invoiced daily into PeopleSoft ERP at 00:00 UTC based on active hours.</p>
+              </div>
+
+              <!-- Terms Acceptance & Consent Checkbox -->
+              <div class="pt-4">
+                <label class="flex items-start gap-2.5 cursor-pointer">
+                  <input type="checkbox" id="terms-agreement" onchange="toggleProvisionCta()" class="w-4 h-4 mt-0.5 rounded text-sky-600 focus:ring-sky-500 border-slate-300">
+                  <span class="text-xs text-slate-600">
+                    I accept the commercial satellite provisioning terms. I authorize automatic daily line-item dispatch to PeopleSoft for this receiver IMEI.
+                  </span>
+                </label>
+              </div>
+
+              <!-- Primary Action CTA -->
+              <div class="mt-5">
+                <button type="button" id="btn-submit-activation" disabled onclick="submitActivationOrder()" class="w-full btn-primary text-center justify-center py-3 text-base shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                  Submit &amp; Provision Activation
+                </button>
+              </div>
+
+              <p class="text-[11px] text-center text-slate-400 mt-2">Sub-2s automated gateway dispatch &bull; Immutable audit record</p>
+            </div>
+
+            <!-- Help Card -->
+            <div class="bg-slate-100 rounded-lg p-4 border border-slate-200 text-xs text-slate-600">
+              <p class="font-semibold text-slate-800 mb-1">Need High-Priority Assistance?</p>
+              <p>Key Account Manager David Sterling is on call for emergency offshore dynamic positioning re-authorizations.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: RECEIVER DETAIL & LIFECYCLE MANAGEMENT -->
+    <section id="screen-device-detail" class="screen-view hidden" aria-labelledby="heading-device-detail">
+      <div class="pb-4 mb-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="heading-device-detail" class="font-bold text-slate-900 tracking-tight">Receiver Detail &amp; Telemetry</h1>
+            <span id="detail-status-pill" class="badge-active">Active Service</span>
+          </div>
+          <p class="text-slate-500 mt-1">Hardware serial telemetry, real-time DDK satellite link, and chronological lifecycle audit trail.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="switchTab('screen-dashboard')" class="btn-secondary text-sm">&larr; Back to Grid</button>
+          <button type="button" onclick="triggerScheduleDeactivation()" class="btn-danger text-sm inline-flex items-center">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+            Schedule Deactivation
+          </button>
+        </div>
+      </div>
+
+      <!-- Top Hardware Telemetry Bento -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+        <div class="bg-white rounded-lg border border-slate-200 p-5 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-2">Hardware Identity</span>
+          <p class="text-xl font-mono font-bold text-slate-900" id="detail-imei-text">300234063912340</p>
+          <div class="mt-3 space-y-1 text-xs text-slate-600">
+            <div class="flex justify-between"><span class="text-slate-400">Model:</span><span class="font-medium text-slate-800" id="detail-model-text">C-NAV X3 High-Gain</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Serial No:</span><span class="font-mono font-medium text-slate-800">SN-CNX3-88410</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Firmware:</span><span class="font-mono font-medium text-slate-800">v4.2.1-DP2</span></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-lg border border-slate-200 p-5 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-2">Vessel Deployment</span>
+          <p class="text-xl font-bold text-slate-900" id="detail-vessel-text">MV Pacific Quest</p>
+          <div class="mt-3 space-y-1 text-xs text-slate-600">
+            <div class="flex justify-between"><span class="text-slate-400">IMO Identifier:</span><span class="font-mono font-medium text-slate-800" id="detail-imo-text">IMO 9823410</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Call Sign:</span><span class="font-mono font-medium text-slate-800">V7TR2</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Region:</span><span class="font-medium text-slate-800">North Sea Sector 4</span></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-lg border border-slate-200 p-5 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-2">Satellite Gateway Link</span>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="inline-flex h-3 w-3 rounded-full bg-emerald-500"></span>
+            <p class="text-lg font-bold text-emerald-700">DDK Stream Locked</p>
+          </div>
+          <div class="mt-3 space-y-1 text-xs text-slate-600">
+            <div class="flex justify-between"><span class="text-slate-400">Corrections Beam:</span><span class="font-medium text-slate-800">AOR-W (98&deg;W)</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Carrier-to-Noise:</span><span class="font-mono font-medium text-emerald-700">44.2 dB-Hz (Optimal)</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Subscription Expiry:</span><span class="font-mono font-semibold text-slate-800" id="detail-expiry-text">2025-06-30 00:00 UTC</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subscription Lifespan Progress -->
+      <div class="bg-white rounded-lg border border-slate-200 p-5 mb-6 shadow-sm">
+        <div class="flex justify-between items-center text-xs mb-2">
+          <span class="font-semibold text-slate-700">Subscription Interval Progress</span>
+          <span class="text-slate-500">Activated <span id="detail-progress-start">2025-01-01</span> &bull; Expires in <strong id="detail-progress-days" class="text-sky-700">122 Days</strong></span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+          <div id="detail-progress-bar" class="bg-sky-600 h-3 rounded-full transition-all duration-500" style="width: 65%"></div>
+        </div>
+        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+          <span>Start: 00:00 UTC</span>
+          <span>Renewal Required by: <span id="detail-renewal-note">2025-06-23 (T-7 Alert window)</span></span>
+        </div>
+      </div>
+
+      <!-- Chronological Immutable Audit Trail Timeline -->
+      <div class="bg-white rounded-lg border border-slate-200 p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-6 pb-3 border-b border-slate-200">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Lifecycle Audit Trail &amp; Telemetry Logs</h2>
+            <p class="text-xs text-slate-500">Immutable compliance ledger of activation, billing transmissions, and state transitions.</p>
+          </div>
+          <button type="button" onclick="triggerDownloadAuditLog()" class="btn-secondary text-xs inline-flex items-center">
+            <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Export Audit CSV
+          </button>
+        </div>
+
+        <ol id="device-audit-timeline" class="relative border-l border-slate-200 ml-4 space-y-6">
+          <!-- Dynamically populated timeline entries -->
+        </ol>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: COMMERCIAL BILLING & PEOPLESOFT LINE ITEMS -->
+    <section id="screen-billing-finance" class="screen-view hidden" aria-labelledby="heading-billing">
+      <div class="pb-4 mb-6 border-b border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h1 id="heading-billing" class="font-bold text-slate-900 tracking-tight">Commercial Billing &amp; PeopleSoft ERP Line Items</h1>
+          <p class="text-slate-500 mt-1">Automated daily satellite accruals, PeopleSoft ERP transaction ledger, and resilient sync retry queues.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="retryAllFailedErpSyncs()" class="btn-secondary inline-flex items-center text-xs font-semibold">
+            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Retry All Failed Syncs (KAM Only)
+          </button>
+          <button type="button" onclick="exportBillingReport()" class="btn-primary inline-flex items-center text-xs font-semibold">
+            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Export ERP Ledger
+          </button>
+        </div>
+      </div>
+
+      <!-- Financial KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-6">
+        <div class="bg-white rounded-lg border border-slate-200 p-5 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Unbilled Current Accrual</span>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-slate-900 tracking-tight">$14,280.00</span>
+            <span class="text-xs font-medium text-slate-500">MTD</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">Dispatched at daily cycle close (00:00 UTC)</p>
+        </div>
+
+        <div class="bg-white rounded-lg border border-slate-200 p-5 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">PeopleSoft Interface State</span>
+          <div class="mt-2 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span class="text-xl font-bold text-emerald-700">ERP Sync Active</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">Zero satellite service impact during transport retries</p>
+        </div>
+
+        <div class="bg-white rounded-lg border border-slate-200 p-5 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Credit Facility Standing</span>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-emerald-600 tracking-tight">CLEAR</span>
+            <span class="text-xs text-slate-500">14-day snapshot verified</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">Authorized for auto-provisioning up to $42.8k</p>
+        </div>
+      </div>
+
+      <!-- PeopleSoft ERP Billing Line Items Table -->
+      <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-3">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-bold text-slate-900">PeopleSoft ERP Dispatched Line Items</h2>
+            <span class="bg-slate-100 text-slate-700 text-xs px-2 py-0.5 rounded font-mono">Ledger: AR-OFFSHORE</span>
+          </div>
+          <div class="text-xs text-slate-500">
+            Showing transactions for active billing cycle: <strong class="text-slate-800">May 2025</strong>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-sm" aria-label="PeopleSoft Line Items Table">
+            <thead class="bg-slate-50 text-slate-600 font-semibold uppercase text-[11px] tracking-wider">
+              <tr>
+                <th scope="col" class="px-4 py-3">Transaction ID</th>
+                <th scope="col" class="px-4 py-3">Dispatched (UTC)</th>
+                <th scope="col" class="px-4 py-3">Vessel / IMEI</th>
+                <th scope="col" class="px-4 py-3">Daily Rate</th>
+                <th scope="col" class="px-4 py-3">PeopleSoft Status</th>
+                <th scope="col" class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="billing-table-body" class="divide-y divide-slate-200 bg-white font-normal text-xs">
+              <!-- Populated via Javascript dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: CUSTOMER USER & ORGANIZATION ADMINISTRATION -->
+    <section id="screen-user-organization-admin" class="screen-view hidden" aria-labelledby="heading-admin">
+      <div class="pb-4 mb-6 border-b border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h1 id="heading-admin" class="font-bold text-slate-900 tracking-tight">Customer User &amp; Organization Administration</h1>
+          <p class="text-slate-500 mt-1">Role-based access control (RBAC), multi-tenant isolation, and automated expiration alert dispatch lists.</p>
+        </div>
+        <button type="button" onclick="openNewUserModal()" class="btn-primary inline-flex items-center text-xs font-semibold">
+          <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+          Add New User
+        </button>
+      </div>
+
+      <!-- Organization Profile & KAM Linkage -->
+      <div class="bg-white rounded-lg border border-slate-200 p-5 mb-6 shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+          <div>
+            <span class="text-slate-400 block">Organization Tenant:</span>
+            <span class="font-bold text-slate-900 text-sm">Starlight Marine Ltd</span>
+            <span class="font-mono text-slate-500 text-[11px] block">ORG-PACIFIC-01</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Assigned Key Account Manager:</span>
+            <span class="font-bold text-slate-900 text-sm">David Sterling (KAM)</span>
+            <span class="text-sky-600 text-[11px] block">dsterling@cnav-telematics.com</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Data Multi-Tenant Isolation:</span>
+            <span class="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+              Strict Tenant Boundary Enforced
+            </span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Expiration Alerts Distribution:</span>
+            <span class="font-medium text-slate-800">T-7, T-5, T-24h (Configured)</span>
+            <span class="text-slate-400 text-[11px] block">3 Recipient Mailboxes</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Directory Table -->
+      <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden mb-6">
+        <div class="p-4 border-b border-slate-200 flex justify-between items-center">
+          <h2 class="text-sm font-bold text-slate-900">Active Authorized User Directory</h2>
+          <span class="text-xs text-slate-500 font-mono">Organization Scope: ORG-PACIFIC-01</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-sm" aria-label="Organization Users Directory">
+            <thead class="bg-slate-50 text-slate-600 font-semibold uppercase text-[11px] tracking-wider">
+              <tr>
+                <th scope="col" class="px-4 py-3">User Name &amp; Email</th>
+                <th scope="col" class="px-4 py-3">Assigned Role</th>
+                <th scope="col" class="px-4 py-3">MFA Status</th>
+                <th scope="col" class="px-4 py-3">Account State</th>
+                <th scope="col" class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-table-body" class="divide-y divide-slate-200 bg-white font-normal text-xs">
+              <!-- Populated via Javascript dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Expiration Notification Rules Panel -->
+      <div class="bg-white rounded-lg border border-slate-200 p-5 shadow-sm text-xs">
+        <h2 class="text-sm font-bold text-slate-900 mb-2">Proactive Service Expiration Alerting Matrix</h2>
+        <p class="text-slate-500 mb-3">Automated cron monitors approaching service thresholds and dispatches high-priority transactional emails to prevent vessel positioning dropouts offshore.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3 rounded border border-slate-200 bg-slate-50">
+            <div class="flex justify-between items-center mb-1">
+              <strong class="text-slate-800">T-7 Days Notice</strong>
+              <span class="badge-active">Active</span>
+            </div>
+            <p class="text-slate-500 text-[11px]">Dispatched 7 days prior to midnight UTC expiration. Prompts standard voyage extension.</p>
+          </div>
+          <div class="p-3 rounded border border-slate-200 bg-slate-50">
+            <div class="flex justify-between items-center mb-1">
+              <strong class="text-slate-800">T-5 Days Notice</strong>
+              <span class="badge-active">Active</span>
+            </div>
+            <p class="text-slate-500 text-[11px]">Dispatched with CC to Key Account Manager David Sterling for commercial follow-up.</p>
+          </div>
+          <div class="p-3 rounded border border-amber-200 bg-amber-50/50">
+            <div class="flex justify-between items-center mb-1">
+              <strong class="text-amber-900">T-24 Hours Urgent Alert</strong>
+              <span class="badge-warning">Urgent</span>
+            </div>
+            <p class="text-amber-800 text-[11px]">SMS &amp; Emergency Email to Fleet Ops Bridge desk before automatic deactivation.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: ADD NEW USER (RBAC) -->
+  <div id="modal-add-user" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-add-user-title">
+    <div class="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-md w-full p-6 text-slate-800 relative">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-200">
+        <h2 id="modal-add-user-title" class="text-lg font-bold text-slate-900">Provision Organization User</h2>
+        <button type="button" onclick="closeNewUserModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-md focus-visible:ring-2 focus-visible:ring-sky-500">
+          <span class="sr-only">Close</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="add-user-form" onsubmit="handleCreateUserSubmit(event)" class="mt-4 space-y-4 text-xs">
+        <div>
+          <label for="new-user-name" class="block font-semibold text-slate-700 mb-1">Full Name <span class="text-red-500">*</span></label>
+          <input type="text" id="new-user-name" required placeholder="e.g. Sarah Connor" class="input-text w-full text-sm">
+        </div>
+
+        <div>
+          <label for="new-user-email" class="block font-semibold text-slate-700 mb-1">Corporate Email <span class="text-red-500">*</span></label>
+          <input type="email" id="new-user-email" required placeholder="e.g. sconnor@pacificmarine.com" class="input-text w-full text-sm">
+        </div>
+
+        <div>
+          <label for="new-user-role" class="block font-semibold text-slate-700 mb-1">Assigned Functional Role <span class="text-red-500">*</span></label>
+          <select id="new-user-role" class="input-text w-full text-sm">
+            <option value="Customer User">Customer User (Fleet Operations)</option>
+            <option value="Customer Finance">Customer Finance (Billing &amp; ERP)</option>
+            <option value="Customer Admin">Customer Admin (Full Permissions)</option>
+          </select>
+          <p class="text-[11px] text-slate-500 mt-1">Permissions strictly scoped to OrganizationID: <strong>ORG-PACIFIC-01</strong>.</p>
+        </div>
+
+        <div class="pt-4 flex justify-end gap-2 border-t border-slate-200">
+          <button type="button" onclick="closeNewUserModal()" class="btn-secondary text-xs">Cancel</button>
+          <button type="submit" class="btn-primary text-xs">Save &amp; Send Invite</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM DEACTIVATION -->
+  <div id="modal-deactivate" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-deact-title">
+    <div class="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-md w-full p-6 text-slate-800">
+      <div class="flex items-center gap-3 text-red-600 mb-3">
+        <div class="p-2 bg-red-100 rounded-full">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <h2 id="modal-deact-title" class="text-lg font-bold text-slate-900">Confirm Service Deactivation</h2>
+      </div>
+      <p class="text-xs text-slate-600 mb-4">Are you sure you want to schedule deactivation for receiver IMEI <span id="deact-target-imei" class="font-mono font-bold text-slate-900"></span>? Positioning signal will be revoked at cycle end.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeDeactivateModal()" class="btn-secondary text-xs">Abort</button>
+        <button type="button" onclick="confirmDeactivationAction()" class="btn-danger text-xs">Confirm Deactivation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-xs text-slate-500 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <span>&copy; 2025 C-NAV Telematics Inc. All Rights Reserved.</span>
+        <span>&bull;</span>
+        <span class="font-semibold text-slate-700">WCAG 2.2 AA Certified</span>
+      </div>
+      <div class="flex items-center gap-4 text-slate-400 font-mono text-[11px]">
+        <span>Session ID: SES-993-OFFSHORE</span>
+        <span>Build: v1.0.4-rc2</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
