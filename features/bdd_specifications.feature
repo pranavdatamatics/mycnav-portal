@@ -20,7 +20,7 @@ Feature: Self-Service GNSS Service Activation and Scheduling
     Then the activation request state changes to "Active"
     And an immutable activation audit record is logged
     And a provisioning task is dispatched to the satellite telemetry gateway
-    And the user is redirected to the Fleet Receiver Entitlements Dashboard with a success banner
+    And the user is redirected to the Receiver Entitlements Dashboard with a success banner
 
   @ui @validation
   Scenario: Reject activation when duplicate active service interval overlaps on same IMEI
@@ -101,11 +101,11 @@ Feature: Accounts Receivable Check with 14-Day Offline Cache
 
 #------------------------------------------------------------------------
 
-@ui @trials @fleet-dashboard
+@ui @trials @receiver-dashboard
 Feature: Automated 24-Hour Free-of-Cost Trials
 
   Background:
-    Given the user navigates to the "Fleet Receiver Entitlements Dashboard" screen
+    Given the user navigates to the "Receiver Entitlements Dashboard" screen
 
   @ui @happy-path
   Scenario: Activate 24-hour FOC trial and display prominent amber indicator badge
@@ -160,7 +160,7 @@ Feature: Role-Based Access Control and Service Expiration Alerting
     Given the user navigates to the "Customer User & Organization Administration" screen
 
   @ui @happy-path
-  Scenario: Customer Admin creates a new operational user with Fleet role
+  Scenario: Customer Admin creates a new operational user with Operations role
     When the user clicks "Add New User"
     And the user fills in Full Name "Sarah Connor", Email "sconnor@pacificmarine.com", and Role "Customer User"
     And the user clicks "Save User"
@@ -174,5 +174,5 @@ Feature: Role-Based Access Control and Service Expiration Alerting
     And the subscription expiry date is exactly 7 days from current date
     When the scheduled expiration alerting worker executes
     Then an automated email notification is sent to configured organization alert recipients
-    And the Fleet Receiver Entitlements Dashboard updates the "Expiring within 7 Days" counter
+    And the Receiver Entitlements Dashboard updates the "Expiring within 7 Days" counter
     And the Receiver Detail screen appends an event to the Audit Trail Timeline

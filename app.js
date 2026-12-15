@@ -758,7 +758,7 @@ function selectReceiverForDetail(imei) {
       </span>
       <h3 class="mb-1 text-xs font-bold text-slate-900">${receiver.status === 'Expiring' ? 'T-7 Service Expiration Triggered' : 'Scheduled Expiration Guard Active'}</h3>
       <time class="block mb-1 text-[11px] font-mono text-slate-400">Alert Window: ${receiver.expiryDate}</time>
-      <p class="text-xs text-slate-600">Proactive email alerts scheduled to designated fleet operators to ensure uninterrupted positioning.</p>
+      <p class="text-xs text-slate-600">Proactive email alerts scheduled to designated service operators to ensure uninterrupted positioning.</p>
     </li>
   `;
 
@@ -960,7 +960,7 @@ function renderUsersTable() {
   });
 }
 
-// Gherkin SC-06: Customer Admin creates a new operational user with Fleet role
+// Gherkin SC-06: Customer Admin creates a new operational user with Operations role
 function openNewUserModal() {
   document.getElementById("modal-add-user").classList.remove("hidden");
   document.getElementById("new-user-name").focus();
@@ -1015,5 +1015,5 @@ function resetUserPassword(email) {
 }
 
 function triggerBulkExport() {
-  showToast("Fleet Entitlements manifest exported (6 active C-NAV receivers).", "info");
+  showToast("Receiver Entitlements manifest exported (6 active C-NAV receivers).", "info");
 }
